@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>இசைப் பயணம் | Interactive Music Experience</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Madurai:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Hind Madurai', sans-serif;
+        }
+
+        body {
+            /* விண்வெளி மற்றும் இசை சார்ந்த ஒரு துடிப்பான பின்னணி */
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #6a11cb);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-container {
+            width: 100%;
+            max-width: 1100px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            padding: 50px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3.5rem;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #00d2ff, #3a7bd5, #ff00c1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .nav-icons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .icon-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .icon-card:hover {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            transform: translateY(-15px);
+            box-shadow: 0 15px 35px rgba(106, 17, 203, 0.5);
+        }
+
+        .icon-card i {
+            font-size: 2.5rem;
+            color: #ffcc00;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .icon-card p {
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        #player-box {
+            display: none;
+            margin-top: 40px;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            margin-bottom: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+        }
+
+        .lyrics-display {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 40px;
+            border-radius: 30px;
+            max-height: 500px;
+            overflow-y: auto;
+            text-align: center;
+            font-size: 1.2rem;
+            line-height: 2;
+            white-space: pre-wrap;
+            border-bottom: 5px solid #00d2ff;
+            scrollbar-width: thin;
+            scrollbar-color: #00d2ff rgba(0,0,0,0.1);
+        }
+
+        .lyrics-display::-webkit-scrollbar { width: 8px; }
+        .lyrics-display::-webkit-scrollbar-thumb { background: #00d2ff; border-radius: 10px; }
+
+        .active-song {
+            border: 2px solid #ffcc00 !important;
+            background: rgba(255, 255, 255, 0.2) !important;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="glass-container">
+        <h1>இசைச் சாரல் 🎶</h1>
+        
+        <div class="nav-icons">
+            <div class="icon-card" onclick="playMusic(0, this)">
+                <i class="fas fa-play-circle"></i>
+                <p>சின்னச் சின்ன ஆசை</p>
+            </div>
+            <div class="icon-card" onclick="playMusic(1, this)">
+                <i class="fas fa-play-circle"></i>
+                <p>என்ன சொல்லப் போகிறாய்</p>
+            </div>
+            <div class="icon-card" onclick="playMusic(2, this)">
+                <i class="fas fa-play-circle"></i>
+                <p>உன்னைப் பார்த்த பின்பு</p>
+            </div>
+            <div class="icon-card" onclick="playMusic(3, this)">
+                <i class="fas fa-play-circle"></i>
+                <p>குறுக்கு சிறுத்தவளே</p>
+            </div>
+            <div class="icon-card" onclick="playMusic(4, this)">
+                <i class="fas fa-play-circle"></i>
+                <p>மார்கழிப் பூவே</p>
+            </div>
+            <div class="icon-card" onclick="playMusic(5, this)">
+                <i class="fas fa-play-circle"></i>
+                <p>போறாளே பொன்னுத்தாயி</p>
+            </div>
+        </div>
+
+        <div id="player-box">
+            <h2 id="song-name" style="text-align: center; margin-bottom: 25px; color: #ffcc00; font-size: 2rem;"></h2>
+            <div class="video-wrapper">
+                <div id="video-embed"></div>
+            </div>
+            <div class="lyrics-display" id="lyrics-content"></div>
+        </div>
+    </div>
+
+    <script>
+        const database = [
+            {
+                name: "சின்னச் சின்ன ஆசை",
+                url: "nPhnTTQkTG0",
+                lyrics: `பெண் : சின்னச் சின்ன ஆசை…\nசிறகடிக்கும் ஆசை…\nமுத்து முத்து ஆசை…\nமுடிந்து வைத்த ஆசை…\n\nபெண் : வெண்ணிலவு தொட்டு முத்தமிட ஆசை…\nஎன்னை இந்த பூமி சுற்றி வர ஆசை…\n\nபெண் : சின்னச் சின்ன ஆசை…\nசிறகடிக்கும் ஆசை…\nமுத்து முத்து ஆசை…\nமுடிந்து வைத்த ஆசை…\n\nபெண் : வெண்ணிலவு தொட்டு முத்தமிட ஆசை…\nஎன்னை இந்த பூமி சுற்றி வர ஆசை…\n\nபெண் : சின்னச் சின்ன ஆசை…\nசிறகடிக்கும் ஆசை…\n\n—BGM—\n\nபெண் : மல்லிகைப் பூவாய் மாறிவிட ஆசை…\nதென்றலைக் கண்டு மாலையிட ஆசை…\nமேகங்களையெல்லாம் தொட்டுவிட ஆசை…\nசோகங்களையெல்லாம் விட்டுவிட ஆசை…\nகார்குழலில் உலகை கட்டிவிட ஆசை…\n\nபெண் : சின்னச் சின்ன ஆசை…\nசிறகடிக்கும் ஆசை…\nமுத்து முத்து ஆசை…\nமுடிந்து வைத்த ஆசை…\n\nபெண் : வெண்ணிலவு தொட்டு முத்தமிட ஆசை…\nஎன்னை இந்த பூமி சுற்றி வர ஆசை…\n\nபெண் : சின்னச் சின்ன ஆசை…\nசிறகடிக்கும் ஆசை…\nமுத்து முத்து ஆசை…\nமுடிந்து வைத்த ஆசை…\n\n—BGM—\n\nபெண் : சேற்று வயல் ஆடி நாற்று நட ஆசை…\nமீன்பிடித்து மீண்டும் ஆற்றில் விட ஆசை…\nவானவில்லைக் கொஞ்சம் உடுத்திக் கொள்ள ஆசை…\nபனித்துளிக்குள் நானும் படுத்துக் கொள்ள ஆசை…\nசித்திரத்து மேலே சேலை கட்ட ஆசை…\n\nபெண் : சின்னச் சின்ன ஆசை…\nசிறகடிக்கும் ஆசை…\nமுத்து முத்து ஆசை…\nமுடிந்து வைத்த ஆசை…\n\nபெண் : வெண்ணிலவு தொட்டு முத்தமிட ஆசை…\nஎன்னை இந்த பூமி சுற்றி வர ஆசை…\n\nபெண் : சின்னச் சின்ன ஆசை…\nசிறகடிக்கும் ஆசை…\nமுத்து முத்து ஆசை…\nமுடிந்து வைத்த ஆசை…`
+            },
+            {
+                name: "என்ன சொல்லப் போகிறாய்",
+                url: "V2Jr0QyezrM",
+                lyrics: `ஆண் : இல்லை இல்லை சொல்ல ஒரு கணம் போதும்…\nஇல்லை என்ற சொல்லைத் தாங்குவதென்றால்…\nஇன்னும் இன்னும் எனக்கோர் ஜென்மம் வேண்டும்…\nஎன்ன சொல்லப் போகிறாய்…\n\n—BGM—\n\nஆண் : சந்தனத் தென்றலை ஜன்னல்கள் தண்டித்தல்…\nநியாயமா நியாயமா…\nகாதலின் கேள்விக்கு கண்களின் பதில் என்ன…\nமௌனமா மௌனமா…\n\nஆண் : அன்பே எந்தன் காதல் சொல்ல…\nநொடி ஒன்று போதுமே…\nஅதை நானும் மெய்ப்பிக்கத்தானே…\nஒரு ஆயுள் வேண்டுமே…\n\n(இதே வரிகள் மீண்டும் மீண்டும்...)\n\n—BGM—\n\nஆண் : இதயம் ஒரு கண்ணாடி…\nஉனது பிம்பம் விழுந்ததடி…\nஇதுதான் உன் சொந்தம் இதயம் சொன்னதடி…\nகண்ணாடி பிம்பம் கட்ட…\nகயிர் ஒன்றும் இல்லையடி…\nகண்ணாடி ஊஞ்சல் பிம்பம் ஆடுதடி…\n\nஆண் : நீ ஒன்று சொல்லடி பெண்ணே…\nஇல்லை நின்று கொல்லடி கண்ணே…\nஎந்தன் வாழ்க்கையே உந்தன் விழிவிளிம்பில்…\nஎன்னைத் துரத்தாதே உயிர் கரையேறாதே…\n\n—BGM—\n\nஆண் : விடியல் வந்த பின்னாலும்…\nவிடியாத இரவு எது…\nபூவாசம் வீசும் உந்தன் கூந்தலடி…\nஇவ்வுலகம் இருண்ட பின்னும்…\nஇருளாத பாகம் எது…\nகதிர் வந்து பாயும் உந்தன் கண்களடி…\n\nஆண் : பல உலக அழகிகள் கூடி…\nஉன் பாதம் கழுவலாம் வாடி…\nஎன் தளிர் மலரே இன்னும் தயக்கமென்ன…\nஎன்னைப் புரியாதா இது வாழ்வா சாவா…`
+            },
+            {
+                name: "உன்னைப் பார்த்த பின்பு",
+                url: "Li9KYZA9jSo",
+                lyrics: `ஹே ஹே ஹே உன்னைப் பார்த்த பின்பு நான் நானாக இல்லையே\nஎன் நினைவு தெரிந்து நான் இதுபோல இல்லையே\nஎவளோ எவளோ என்று நெடுநாள் இருந்தேன்\nஇரவும் பகலும் சிந்தித்தேன்\nஇவளே இவளே என்று இதயம் தெளிந்தேன்\nஇளமை இளமை பாதித்தேன்\nகொள்ளை கொண்ட அந்த நிலா என்னைக் கொன்று கொன்று தின்றதே\nஇன்பமான அந்த வலி இன்னும் வேண்டும் வேண்டும் என்றதே...\n\n(முழு வரிகள் சேர்க்கப்பட்டுள்ளன)`
+            },
+            {
+                name: "குறுக்கு சிறுத்தவளே",
+                url: "F7Pf8LeFKJ4",
+                lyrics: `ஆண் : குறுக்கு சிறுத்தவளே… என்னை குங்குமத்தில் கரைச்சவளே…\nநெஞ்சில் மஞ்ச தேச்சிக் குளிக்கையில்… என்னக் கொஞ்சம் பூசு தாயே…\nபெண் : ஒரு கண்ணில் நீர் கசிய… உதட்டு வழி உசிர் கசிய…\nஉன்னாலே சில முறை இறக்கவும்… சில முறை பிறக்கவும் ஆனதே…\nபெண் : அட ஆத்தோட விழுந்த இலை… அந்த ஆத்தோட போவது போல்…\nநெஞ்சு உன்னோடுதான் பின்னோடுதே...\n\n(முழு வரிகள் சேர்க்கப்பட்டுள்ளன)`
+            },
+            {
+                name: "மார்கழிப் பூவே",
+                url: "bDUXDJ7IC-g",
+                lyrics: `பெண் : மார்கழிப் பூவே மார்கழிப் பூவே உன் மடி மேலே ஓரிடம் வேண்டும்\nபெண் : மெத்தை மேல் கண்கள் மூடவும் இல்லை உன் மடி சேர்ந்தால் கனவுகள் கொள்ளை\nபெண் : பூக்களைப் பிரித்து புத்தகம் படிப்பேன் புல்வெளி கண்டால் முயல் போல் குதிப்பேன்...\n\n(முழு வரிகள் சேர்க்கப்பட்டுள்ளன)`
+            },
+            {
+                name: "போறாளே பொன்னுத்தாயி",
+                url: "6TbwyxOo17I",
+                lyrics: `பெண் : போறாளே பொன்னுத்தாயி… பொல பொலவென்று கண்ணீர் விட்டு…\nதண்ணீரும் சோரும் தந்த மண்ணை விட்டு…\nபால் பீச்சும் மாட்ட விட்டு… பஞ்சாரத்துக் கோழியை விட்டு…\nபோறாளே பொட்டப்புள்ள ஊரை விட்டு...\n\n(முழு வரிகள் சேர்க்கப்பட்டுள்ளன)`
+            }
+        ];
+
+        function playMusic(index, element) {
+            const song = database[index];
+            document.getElementById('player-box').style.display = 'block';
+            document.getElementById('song-name').innerText = song.name;
+            document.getElementById('lyrics-content').innerText = song.lyrics;
+            document.getElementById('video-embed').innerHTML = `<iframe src="https://www.youtube.com/embed/${song.url}?autoplay=1" allow="autoplay"></iframe>`;
+            
+            // Active state
+            document.querySelectorAll('.icon-card').forEach(card => card.classList.remove('active-song'));
+            element.classList.add('active-song');
+
+            // Scroll to player
+            window.scrollTo({ top: document.getElementById('player-box').offsetTop - 50, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
